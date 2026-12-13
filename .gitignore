@@ -1,6 +1,12 @@
 # Generated artifacts
 sbom/
 
+# OS metadata
+.DS_Store
+
+# Temporary PR artifacts
+pr-body.md
+
 # Python
 __pycache__/
 *.py[cod]
