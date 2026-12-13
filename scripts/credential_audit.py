@@ -28,6 +28,7 @@ from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+import time
 
 # ---------------------------------------------------------------------------
 # GitHub API helpers (shared pattern with contributor_check.py)
@@ -147,7 +148,7 @@ class CredentialAuditReport:
     risk: str = "LOW"
     merges: list[MergeRecord] = field(default_factory=list)
     citations: list[SprayCitation] = field(default_factory=list)
-    spray_repos: set = field(default_factory=set)
+    spray_repos: set[str] = field(default_factory=set)
     spray_window_hours: float | None = None
 
     def compute_risk(self) -> str:

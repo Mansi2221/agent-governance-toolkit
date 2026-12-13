@@ -29,6 +29,7 @@ from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
+import time
 
 # ---------------------------------------------------------------------------
 # GitHub API helpers
