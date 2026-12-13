@@ -38,7 +38,14 @@ def validate_fixture(fixture: dict, schema: dict | None = None) -> list[str]:
 def validate_file(path: str | Path) -> list[str]:
     """Load and validate a single fixture file."""
     path = Path(path)
-    fixture = json.loads(path.read_text())
+    if not path.exists():
+        return [f"file not found: {path}"]
+    try:
+        fixture = json.loads(path.read_text())
+    except json.JSONDecodeError as exc:
+        return [f"invalid JSON in {path}: {exc}"]
+    if not isinstance(fixture, dict):
+        return [f"expected a JSON object in {path}, got {type(fixture).__name__}"]
     return validate_fixture(fixture)
 
 
@@ -47,11 +54,36 @@ def main() -> None:
         print(f"Usage: {sys.argv[0]} <fixture.json> [fixture2.json ...]", file=sys.stderr)
         sys.exit(1)
 
-    schema = json.loads(SCHEMA_PATH.read_text())
+    if not SCHEMA_PATH.exists():
+        print(f"Error: schema file not found at {SCHEMA_PATH}", file=sys.stderr)
+        sys.exit(2)
+
+    try:
+        schema = json.loads(SCHEMA_PATH.read_text())
+    except json.JSONDecodeError as exc:
+        print(f"Error: invalid JSON in schema file: {exc}", file=sys.stderr)
+        sys.exit(2)
+
     exit_code = 0
     for path_str in sys.argv[1:]:
         path = Path(path_str)
-        fixture = json.loads(path.read_text())
+        if not path.exists():
+            print(f"FAIL  {path}")
+            print(f"  file not found: {path}")
+            exit_code = 1
+            continue
+        try:
+            fixture = json.loads(path.read_text())
+        except json.JSONDecodeError as exc:
+            print(f"FAIL  {path}")
+            print(f"  invalid JSON: {exc}")
+            exit_code = 1
+            continue
+        if not isinstance(fixture, dict):
+            print(f"FAIL  {path}")
+            print(f"  expected a JSON object, got {type(fixture).__name__}")
+            exit_code = 1
+            continue
         errors = validate_fixture(fixture, schema)
         if errors:
             print(f"FAIL  {path}")
