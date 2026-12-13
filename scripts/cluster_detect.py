@@ -21,6 +21,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -76,7 +77,7 @@ def _api(path: str, params: dict[str, str] | None = None) -> Any:
                 wait = int(exc.headers.get("Retry-After", "10"))
                 wait = min(max(wait, 5), 60)
                 print(f"  Rate limited, waiting {wait}s...", file=sys.stderr)
-                import time; time.sleep(wait)
+                time.sleep(wait)
                 continue
             if exc.code in (404, 422):
                 return None
